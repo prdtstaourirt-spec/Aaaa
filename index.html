@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRDTS - Province de Taourirt (V2)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #161b22;
+    --surface-light: #21262d;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --accent-success: #238636;
+    --accent-warning: #d29922;
+    --accent-danger: #da3633;
+    --text: #c9d1d9;
+    --text-muted: #8b949e;
+    --radius: 8px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.5; overflow-x: hidden; }
+
+  /* HEADER */
+  header { 
+    background: var(--surface); 
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-content { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  .logo-area h1 { font-size: 1.25rem; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+  
+  /* SEARCH BAR */
+  .search-container { position: relative; width: 300px; }
+  .search-input { 
+    width: 100%; background: var(--bg); border: 1px solid var(--border); 
+    padding: 8px 12px 8px 35px; border-radius: 20px; color: white; outline: none; transition: 0.3s;
+  }
+  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2); }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+
+  /* DASHBOARD GRID */
+  .container { max-width: 1400px; margin: 2rem auto; padding: 0 1rem; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; transition: 0.3s; position: relative; overflow: hidden; }
+  .stat-card:hover { transform: translateY(-5px); border-color: var(--text-muted); }
+  
+  /* TABS */
+  .tabs { display: flex; gap: 5px; background: var(--surface); padding: 5px; border-radius: var(--radius); margin-bottom: 1.5rem; overflow-x: auto; }
+  .tab-btn { 
+    padding: 10px 20px; border: none; background: transparent; color: var(--text-muted); 
+    cursor: pointer; border-radius: 6px; font-weight: 500; transition: 0.2s; white-space: nowrap;
+  }
+  .tab-btn.active { background: var(--surface-light); color: var(--accent); }
+  .badge { background: var(--border); padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; margin-left: 8px; }
+
+  /* TABLES */
+  .table-wrapper { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: auto; max-height: 600px; }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+  th { background: var(--surface-light); padding: 12px; border-bottom: 1px solid var(--border); position: sticky; top: 0; color: var(--accent); }
+  td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:hover { background: rgba(255,255,255,0.02); }
+
+  /* STATUS BADGES */
+  .status-pill { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; }
+  .status-done { background: rgba(35, 134, 54, 0.2); color: #3fb950; border: 1px solid rgba(35, 134, 54, 0.4); }
+  .status-progress { background: rgba(210, 153, 34, 0.2); color: #d29922; border: 1px solid rgba(210, 153, 34, 0.4); }
+
+  /* ACTION BUTTONS */
+  .btn-icon { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 5px 8px; border-radius: 4px; cursor: pointer; transition: 0.2s; }
+  .btn-icon:hover { color: var(--accent); border-color: var(--accent); }
+  .add-btn { background: var(--accent-success); color: white; border: none; padding: 10px 20px; border-radius: var(--radius); cursor: pointer; font-weight: 600; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 1000; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border); width: 90%; max-width: 600px; border-radius: var(--radius); padding: 2rem; }
+  .form-group { margin-bottom: 1rem; }
+  .form-label { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem; }
+  .form-input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: white; padding: 10px; border-radius: 4px; outline: none; }
+
+  /* TOAST */
+  #toast { position: fixed; bottom: 20px; right: 20px; background: var(--accent-success); color: white; padding: 12px 24px; border-radius: var(--radius); display: none; z-index: 1001; animation: slideIn 0.3s; }
+  @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-content">
+    <div class="logo-area">
+      <h1><i class="fas fa-chart-line"></i> PRDTS TAOURIRT</h1>
+    </div>
+    <div class="search-container">
+      <i class="fas fa-search search-icon"></i>
+      <input type="text" id="globalSearch" class="search-input" placeholder="Rechercher un projet, une commune..." oninput="handleSearch()">
+    </div>
+    <button class="add-btn" onclick="openAddModal()"><i class="fas fa-plus"></i> Nouveau Projet</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="stats-grid" id="statsGrid">
+    </div>
+
+  <div class="tabs" id="tabContainer">
+    <button class="tab-btn active" onclick="switchTab('fdrzm')">FDRZM & INDH <span class="badge" id="badge-fdrzm">0</span></button>
+    <button class="tab-btn" onclick="switchTab('cro')">CRO - AEP/ELEC <span class="badge" id="badge-cro">0</span></button>
+    <button class="tab-btn" onclick="switchTab('edu')">Éducation <span class="badge" id="badge-edu">0</span></button>
+    <button class="tab-btn" onclick="switchTab('sante')">Santé <span class="badge" id="badge-sante">0</span></button>
+    <button class="tab-btn" onclick="switchTab('rnc')">Routes (RNC) <span class="badge" id="badge-rnc">0</span></button>
+  </div>
+
+  <div class="table-wrapper">
+    <table id="mainTable">
+      <thead id="tableHead"></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle" style="margin-bottom: 1.5rem;">Modifier le projet</h2>
+    <div id="modalBody"></div>
+    <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 2rem;">
+      <button class="tab-btn" onclick="closeModal()">Annuler</button>
+      <button class="add-btn" onclick="saveData()">Enregistrer les modifications</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// --- DONNÉES INITIALES ---
+const INITIAL_DB = {
+  fdrzm: [
+    {Commune: "Ahl Oued Za", Projet: "Achat minibus scolaire", Secteur: "Education", Financement: "INDH", Cout: "1942989", Statut: "Terminé"},
+    {Commune: "Sidi Lahcen", Projet: "Minibus scolaire", Secteur: "Education", Financement: "INDH", Cout: "777195", Statut: "En cours"}
+  ],
+  cro: [],
+  edu: [
+    {Commune: "Sidi Ali Belkacem", Projet: "Construction collège avec internat", Cout: "21922082", Statut: "Terminé"}
+  ],
+  sante: [
+    {Commune: "Ain Lahjer", Projet: "Centre de santé Sidi Moussa", Cout: "2922096", Statut: "Terminé"}
+  ],
+  rnc: [
+    {Annee: "2023", Projet: "Piste Zarga", Cout: "18664", Statut: "En cours"}
+  ]
+};
+
+// Gestion de la base de données locale
+let DB = JSON.parse(localStorage.getItem('prdts_db')) || INITIAL_DB;
+let currentTab = 'fdrzm';
+let currentEditIndex = null;
+
+const COLUMNS = {
+  fdrzm: ["Commune", "Projet", "Secteur", "Financement", "Cout", "Statut"],
+  cro: ["Commune", "Localité", "Projet", "Secteur", "Cout", "Statut"],
+  edu: ["Commune", "Projet", "Cout", "Statut"],
+  sante: ["Commune", "Projet", "Cout", "Statut"],
+  rnc: ["Annee", "Projet", "Cout", "Statut"]
+};
+
+// --- LOGIQUE CORE ---
+
+function init() {
+  updateBadges();
+  renderTable();
+  renderStats();
+}
+
+function updateBadges() {
+  Object.keys(DB).forEach(key => {
+    const el = document.getElementById(`badge-${key}`);
+    if(el) el.textContent = DB[key].length;
+  });
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+  renderTable();
+}
+
+function renderTable(filter = "") {
+  const head = document.getElementById('tableHead');
+  const body = document.getElementById('tableBody');
+  const cols = COLUMNS[currentTab];
+  
+  // Header
+  head.innerHTML = `<tr>${cols.map(c => `<th>${c}</th>`).join('')}<th>Actions</th></tr>`;
+  
+  // Body
+  const data = DB[currentTab].filter(row => 
+    Object.values(row).some(val => val.toString().toLowerCase().includes(filter.toLowerCase()))
+  );
+
+  body.innerHTML = data.map((row, idx) => `
+    <tr>
+      ${cols.map(c => {
+        if(c === 'Statut') return `<td>${formatStatus(row[c])}</td>`;
+        if(c === 'Cout') return `<td style="font-family: monospace; font-weight: bold;">${Number(row[c]).toLocaleString()} DH</td>`;
+        return `<td>${row[c] || '-'}</td>`;
+      }).join('')}
+      <td>
+        <button class="btn-icon" onclick="openEditModal(${idx})"><i class="fas fa-edit"></i></button>
+        <button class="btn-icon" style="color:var(--accent-danger)" onclick="deleteRow(${idx})"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function formatStatus(statut) {
+  const s = statut?.toLowerCase() || "";
+  if(s.includes("terminé") || s.includes("opérationnel")) return `<span class="status-pill status-done">Terminé</span>`;
+  return `<span class="status-pill status-progress">En cours</span>`;
+}
+
+function renderStats() {
+  const totalCout = Object.values(DB).flat().reduce((sum, item) => sum + Number(item.Cout || 0), 0);
+  const totalProjets = Object.values(DB).flat().length;
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card">
+      <div style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Budget Total</div>
+      <div style="font-size: 1.8rem; font-weight: bold; margin-top: 5px; color: var(--accent2);">${totalCout.toLocaleString()} <small>DH</small></div>
+      <i class="fas fa-wallet" style="position: absolute; right: 15px; bottom: 15px; font-size: 2rem; opacity: 0.1;"></i>
+    </div>
+    <div class="stat-card">
+      <div style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Projets Actifs</div>
+      <div style="font-size: 1.8rem; font-weight: bold; margin-top: 5px; color: var(--accent);">${totalProjets}</div>
+      <i class="fas fa-tasks" style="position: absolute; right: 15px; bottom: 15px; font-size: 2rem; opacity: 0.1;"></i>
+    </div>
+  `;
+}
+
+// --- CRUD ---
+
+function openAddModal() {
+  currentEditIndex = null;
+  document.getElementById('modalTitle').textContent = "Nouveau Projet - " + currentTab.toUpperCase();
+  buildForm({});
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openEditModal(idx) {
+  currentEditIndex = idx;
+  document.getElementById('modalTitle').textContent = "Modifier le projet";
+  buildForm(DB[currentTab][idx]);
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function buildForm(data) {
+  const container = document.getElementById('modalBody');
+  const cols = COLUMNS[currentTab];
+  container.innerHTML = cols.map(c => `
+    <div class="form-group">
+      <label class="form-label">${c}</label>
+      <input type="text" name="${c}" class="form-input" value="${data[c] || ''}">
+    </div>
+  `).join('');
+}
+
+function saveData() {
+  const inputs = document.querySelectorAll('.form-input');
+  let newObj = {};
+  inputs.forEach(inp => newObj[inp.name] = inp.value);
+
+  if(currentEditIndex === null) {
+    DB[currentTab].unshift(newObj);
+  } else {
+    DB[currentTab][currentEditIndex] = newObj;
+  }
+
+  localStorage.setItem('prdts_db', JSON.stringify(DB));
+  closeModal();
+  init();
+  showToast("Données sauvegardées avec succès");
+}
+
+function deleteRow(idx) {
+  if(confirm("Supprimer ce projet ?")) {
+    DB[currentTab].splice(idx, 1);
+    localStorage.setItem('prdts_db', JSON.stringify(DB));
+    init();
+  }
+}
+
+function handleSearch() {
+  const query = document.getElementById('globalSearch').value;
+  renderTable(query);
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+
+window.onload = init;
+</script>
+</body>
+</html>
